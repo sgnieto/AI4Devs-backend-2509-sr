@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import { addCandidate, findCandidateById } from '../../application/services/candidateService';
+import { updateCandidateInterviewStage } from '../../application/services/applicationService';
+import { ServiceError } from '../../application/errors';
 
 export const addCandidateController = async (req: Request, res: Response) => {
     try {
@@ -28,6 +30,23 @@ export const getCandidateById = async (req: Request, res: Response) => {
         res.json(candidate);
     } catch (error) {
         res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const updateCandidateStage = async (req: Request, res: Response) => {
+    try {
+        const candidateId = parseInt(req.params.id, 10);
+        const { applicationId, positionId, interviewStepId } = req.body;
+
+        const updated = await updateCandidateInterviewStage(
+            { candidateId, applicationId, positionId, interviewStepId }
+        );
+        return res.status(200).json({ data: updated });
+    } catch (error) {
+        if (error instanceof ServiceError) {
+            return res.status(error.status).json({ error: error.code, message: error.message });
+        }
+        return res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Error inesperado' });
     }
 };
 

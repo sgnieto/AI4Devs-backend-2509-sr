@@ -83,5 +83,12 @@ export class Position {
         if (!data) return null;
         return new Position(data);
     }
+
+    static async findBasic(id: number) {
+        return prisma.position.findUnique({
+            where: { id },
+            select: { id: true, interviewFlowId: true },
+        });
+    }
 }
 

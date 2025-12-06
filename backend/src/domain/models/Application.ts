@@ -50,4 +50,43 @@ export class Application {
         if (!data) return null;
         return new Application(data);
     }
+
+    static async findByPositionWithCandidate(positionId: number) {
+        return prisma.application.findMany({
+            where: { positionId },
+            include: {
+                candidate: { select: { id: true, firstName: true, lastName: true } },
+                interviewStep: { select: { id: true, name: true } },
+                interviews: { select: { score: true } },
+            },
+        });
+    }
+
+    static async findActiveForCandidate(params: { candidateId: number; applicationId?: number; positionId?: number }) {
+        const { candidateId, applicationId, positionId } = params;
+        return prisma.application.findFirst({
+            where: {
+                ...(applicationId ? { id: applicationId } : {}),
+                candidateId,
+                ...(positionId ? { positionId } : {}),
+            },
+            orderBy: { applicationDate: 'desc' },
+            include: {
+                position: { select: { id: true, interviewFlowId: true } },
+            },
+        });
+    }
+
+    static async updateCurrentInterviewStep(id: number, interviewStepId: number) {
+        return prisma.application.update({
+            where: { id },
+            data: { currentInterviewStep: interviewStepId },
+            select: {
+                id: true,
+                candidateId: true,
+                positionId: true,
+                currentInterviewStep: true,
+            },
+        });
+    }
 }

@@ -44,5 +44,12 @@ export class InterviewStep {
         if (!data) return null;
         return new InterviewStep(data);
     }
+
+    static async findBasic(id: number) {
+        return prisma.interviewStep.findUnique({
+            where: { id },
+            select: { id: true, interviewFlowId: true, name: true },
+        });
+    }
 }
 

@@ -77,6 +77,31 @@ const validateCV = (cv: any) => {
     }
 };
 
+export const validateId = (fieldName: string, value: unknown) => {
+    if (!Number.isInteger(value as number) || (value as number) <= 0) {
+        throw new Error(`Invalid ${fieldName}`);
+    }
+};
+
+export const validateStageUpdate = (data: any) => {
+    const { candidateId, interviewStepId, applicationId, positionId } = data || {};
+
+    validateId('candidateId', candidateId);
+    validateId('interviewStepId', interviewStepId);
+
+    if (!applicationId && !positionId) {
+        throw new Error('Invalid reference: applicationId or positionId is required');
+    }
+
+    if (applicationId !== undefined) {
+        validateId('applicationId', applicationId);
+    }
+
+    if (positionId !== undefined) {
+        validateId('positionId', positionId);
+    }
+};
+
 export const validateCandidateData = (data: any) => {
     if (data.id) {
         // If id is provided, we are editing an existing candidate, so fields are not mandatory

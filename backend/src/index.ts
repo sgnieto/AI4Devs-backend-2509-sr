@@ -3,6 +3,7 @@ import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import candidateRoutes from './routes/candidateRoutes';
+import positionRoutes from './routes/positionRoutes';
 import { uploadFile } from './application/services/fileUploadService';
 import cors from 'cors';
 
@@ -30,6 +31,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// Middleware de logging básico de request/response (debug)
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  console.log(`[REQ] ${req.method} ${req.originalUrl} body=${JSON.stringify(req.body)} query=${JSON.stringify(req.query)}`);
+  res.on('finish', () => {
+    const duration = Date.now() - startedAt;
+    console.log(`[RES] ${req.method} ${req.originalUrl} status=${res.statusCode} durationMs=${duration}`);
+  });
+  next();
+});
+
 // Middleware para permitir CORS desde http://localhost:3000
 app.use(cors({
   origin: 'http://localhost:3000',
@@ -38,6 +50,7 @@ app.use(cors({
 
 // Import and use candidateRoutes
 app.use('/candidates', candidateRoutes);
+app.use('/positions', positionRoutes);
 
 // Route for file uploads
 app.post('/upload', uploadFile);
